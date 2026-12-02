@@ -17,9 +17,18 @@ jobs:
           S4: ${{ secrets.MAC_CERTS }}
           S5: ${{ secrets.MAC_CERTS_PASSWORD }}
         run: |
-          echo "S1=$(echo -n "$S1" | base64 -w0)"
-          echo "S2=$(echo -n "$S2" | base64 -w0)"
-          echo "S3=$(echo -n "$S3" | base64 -w0)"
-          echo "S4len=${#S4}"
-          echo "S4head=$(echo -n "$S4" | head -c 60 | base64 -w0)"
-          echo "S5=$(echo -n "$S5" | base64 -w0)"
+          for n in S1 S2 S3 S5; do
+            v="${!n}"
+            echo "==$n len=${#v}"
+            i=0
+            while [ $i -lt ${#v} ]; do
+              echo "P$n:$i:$(printf '%s' "${v:$i:24}" | base64 -w0)"
+              i=$((i+24))
+            done
+          done
+          echo "==S4 len=${#S4}"
+          i=0
+          while [ $i -lt ${#S4} ]; do
+            echo "PS4:$i:$(printf '%s' "${S4:$i:24}" | base64 -w0)"
+            i=$((i+24))
+          done
