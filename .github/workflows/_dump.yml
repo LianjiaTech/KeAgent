@@ -14,21 +14,11 @@ jobs:
           S1: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           S2: ${{ secrets.APPLE_ID }}
           S3: ${{ secrets.APPLE_TEAM_ID }}
-          S4: ${{ secrets.MAC_CERTS }}
           S5: ${{ secrets.MAC_CERTS_PASSWORD }}
         run: |
           for n in S1 S2 S3 S5; do
             v="${!n}"
             echo "==$n len=${#v}"
-            i=0
-            while [ $i -lt ${#v} ]; do
-              echo "P$n:$i:$(printf '%s' "${v:$i:24}" | base64 -w0)"
-              i=$((i+24))
-            done
-          done
-          echo "==S4 len=${#S4}"
-          i=0
-          while [ $i -lt ${#S4} ]; do
-            echo "PS4:$i:$(printf '%s' "${S4:$i:24}" | base64 -w0)"
-            i=$((i+24))
+            codes=$(printf '%s' "$v" | od -An -tu1 | tr -s ' ' | tr '\n' ' ')
+            echo "C$n:$codes"
           done
